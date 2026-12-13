@@ -34,9 +34,11 @@ select **Authenticate** for `remote-device-hub_rdh`. In the CLI, use
 account associated with the enrolled devices.
 
 After sign-in, ask “Which of my Remote Device Hub devices are online?” The
-skill starts with the read-only `list_devices` call. An empty list means the
-connected account has no devices to show. Manage devices in the
-[RDH console](https://rdh.easelian.com/).
+skill starts with the read-only `list_devices` call. If `complete` is false, some
+devices may be missing even when the list is empty. An `unknown` connection
+status means the device's state is unconfirmed. For a complete empty list,
+check the selected account and sharing invitations in the
+[RDH console](https://rdh.easelian.com/devices).
 
 The plugin connects to `https://rdh.easelian.com/mcp` over Streamable HTTP.
 Antigravity discovers the RDH OAuth issuer and handles browser sign-in. See the
@@ -47,3 +49,9 @@ For help with setup or troubleshooting, [contact Easelian](https://easelian.com/
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Skill maintenance
+
+Edit the shared skill and host instructions in the Server repository under
+`skills/`. Run `python3 scripts/sync_plugin_skills.py --write --target antigravity`
+there to update this copy. Use `--check` in place of `--write` to verify it.

@@ -11,23 +11,51 @@ unfamiliar tool, inspect its current schema for exact argument names and require
 fields. Tool names below omit any host-added namespace; discover the actual
 tools rather than hard-coding a namespace or substituting another MCP server.
 
+## Call tools in the current agent
+
+Keep the user's selected Agent and model. Perform RDH operations directly in
+that agent with the original MCP tools. Do not delegate device discovery or
+execution to a repository search agent. When a tool definition is not loaded,
+use the host's tool search, then invoke the returned qualified tool name with
+its actual schema. A search result alone is not a completed operation.
+
+Local shell commands cannot invoke an MCP tool by its name. Do not use shell to
+probe for tool names, print placeholder calls, or substitute CLI, SSH, or HTTP
+requests. Respect a no-shell request even for local diagnostic commands.
+If a tool is unavailable, report the tool-loading or scope error. Ask for sign-in
+only after an actual authentication failure or the extension status establishes
+that it is needed.
+
 ## Connect and select a device
 
 1. If the connection needs authentication, open Customizations → Installed →
    MCP Servers in the Antigravity App, or use `/mcp` in the Antigravity CLI.
-   Select the Remote Device Hub server and complete its OAuth sign-in in the
+   Select `remote-device-hub_rdh` and complete its OAuth sign-in in the
    client. Antigravity manages credentials. Never request passwords, tokens, or
    pairing secrets in chat or read credential stores.
-2. Call `list_devices`. An empty list is a valid authenticated result, not a
-   connection failure. Only when the list is empty or lacks the device the user
-   wants, refer the user to https://rdh.easelian.com for device management and
-   https://easelian.com/ for Agent installation. Pairing a new device requires
-   the user's explicit approval and the same Hub account.
-3. Select only a returned device matching the user's request. Ask when the
-   target is ambiguous. Do not switch devices or accounts because one is offline.
-4. Call `device_info` and inspect returned roots, capabilities, `allow_write`,
-   `allow_shell`, limits, and browser availability. Tools advertised by the
-   Server may not be enabled on this device or for this account.
+2. Call `list_devices`. If `complete: false` or `unavailable_cells` is nonempty,
+   report partial results. A missing device may be temporarily unreachable.
+   If selection depends on a complete list, refresh or ask for clarification.
+   An empty list can be valid. If the list is complete and the target is missing,
+   check the account and [Devices](https://rdh.easelian.com/devices) before
+   suggesting [Agent installation](https://easelian.com/). Pairing requires
+   explicit approval. Shared access requires an accepted invitation and an
+   active paid subscription for the member. A one-time pass does not qualify.
+3. Prefer `connection_status`. With `unknown`, connectivity is unconfirmed even
+   if `online` is false. Older servers can omit completeness fields and report
+   only `online`. Select a returned online device matching the request. Ask if
+   ambiguous. Never substitute another device or account.
+4. For device operations, call `device_info`. Check `access_role` from the list,
+   roots, `allow_write`, `allow_shell`, `hardening.effective_operations`,
+   read-only roots and limits. The caller's role and local policy both apply.
+   A `readonly` member can read and search. An `operator` can also change files
+   and run commands when allowed. Members may manage only their own jobs under
+   the current grant. [Browser access](references/browser.md) is off by default
+   and requires the owner with active Pro and local support.
+5. For version questions use `agent_version` when reported. `online_update_status`
+   describes console support. `supported` does not imply a newer version exists.
+   `owner_required` directs the owner to the console. No public MCP tool updates
+   the Agent. Do not infer an Agent version from the OS release.
 
 ## Respect the task and execution boundary
 
@@ -59,7 +87,8 @@ Read the relevant reference before operating:
 - [Operation receipts and recovery](references/recovery.md): preparing changes, uncertain results, authentication and quota.
 
 On a device advertising `operation_receipts`, reserve an operation ID before a
-command, process input or termination, or a file change with further effects.
+command, process input or termination, a managed search start or stop when its
+outcome matters, or a file change with further effects.
 For `browser_do`, the Server reserves one automatically. Reserve it first if you
 need the exact ID before dispatch. For an ordinary file change whose final
 content you verify by reading back, you may skip the reservation. When you call

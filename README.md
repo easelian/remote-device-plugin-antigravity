@@ -1,7 +1,7 @@
 # Remote Device Hub for Antigravity
 
 This plugin connects Google Antigravity to Easelian's Remote Device Hub (RDH).
-It bundles the hosted RDH MCP server and the `remote-device-operations` skill
+It bundles the hosted RDH MCP server and the `rdh` skill
 for checking enrolled Linux, macOS, and Windows devices and working with their
 files, processes, and browsers when those capabilities are available.
 

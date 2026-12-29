@@ -33,7 +33,11 @@ that it is needed.
    Select `remote-device-hub_rdh` and complete its OAuth sign-in in the
    client. Antigravity manages credentials. Never request passwords, tokens, or
    pairing secrets in chat or read credential stores.
-2. Call `list_devices` without arguments. Answer presence, OS and Agent
+2. Call `list_devices` without arguments. Only for a complete, empty list with
+   no unavailable regions, offer [Connect a computer](https://rdh.easelian.com/connect)
+   once in the user's language. Never request a pairing code in chat. For an
+   offline computer, start its existing Agent. Once ready, refresh the list
+   before continuing. Answer presence, OS and Agent
    version questions from reported fields. Do not fetch every device's details.
    Reuse the list for this request until a reconnect or a change in account,
    role or policy.
@@ -109,4 +113,4 @@ Report the observed device, affected path/job/session, result, and verification
 limits. A job ID is not completion; browser input acknowledgment is not a
 verified website result; a timeout is not proof that nothing happened.
 
-<!-- rdh/v1 common=a9b122b545156534a16464d8d3f49c52fa52279afd32e6f23f15a14c0163d4e8 antigravity=2b85fe3e0dece15824ab3cd11ab2b0dcf0759fcfc4bb71d63ac9baf6678c912d -->
+<!-- rdh/v1 common=6ee945a29e2c71955537233db14ef40a46c93a721e642042d9b35f3d824a7032 antigravity=d19bc0d2e6346b2b639e3e6333f681dee9b27181f040fa55c68639ee3419868c -->
